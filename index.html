@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070f"><title>EN USER CHECKER</title>
+<style>
+:root{color-scheme:dark;--bg:#09070f;--line:#302344;--purple:#9b5cff;--muted:#aaa0bb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#291344 0,transparent 48%),var(--bg);color:#f8f4ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 15px}
+main{max-width:760px;margin:auto}.brand{text-align:center;margin:20px 0 28px}.logo{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#a855f7,#5b21b6);display:grid;place-items:center;font-weight:900;font-size:25px;margin:auto;box-shadow:0 8px 35px #8b5cf655}
+h1{font-size:clamp(25px,6vw,36px);margin:14px 0 5px}.sub{color:var(--muted);font-size:14px}
+.panel{background:#14101f;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 15px 50px #0005}
+label{display:block;color:#ddd2ee;font-size:14px;margin-bottom:9px;font-weight:650}
+select,button{font:inherit;border-radius:12px}select{width:100%;padding:13px;background:#0d0a15;color:white;border:1px solid #493362}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button{padding:13px;border:1px solid #553778;background:#211632;color:#f7efff;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(110deg,#8b5cf6,#6d28d9);border:0}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.count{font-size:13px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item{background:#0d0a15;border:1px solid #302344;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.handle{font-size:17px;font-weight:800;letter-spacing:1px;direction:ltr;overflow:hidden;text-overflow:ellipsis}.small{padding:7px 9px;font-size:12px;border-radius:9px;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);line-height:1.8;margin:13px 2px 0}.empty{text-align:center;color:var(--muted);padding:28px 8px;grid-column:1/-1}
+.notice{border-right:3px solid var(--purple);padding:10px 12px;background:#21163288;border-radius:9px;color:#d9c8f3;font-size:13px;line-height:1.8;margin-top:15px}footer{text-align:center;color:#71677e;font-size:12px;padding:15px}
+@media(max-width:420px){.results{grid-template-columns:1fr}.panel{padding:16px}}
+</style></head>
+<body><main>
+<header class="brand"><div class="logo">EN</div><h1>EN USER CHECKER</h1><div class="sub">مولّد يوزرات ثلاثية</div></header>
+<section class="panel"><label for="amount">عدد اليوزرات في الدفعة</label>
+<select id="amount"><option value="12">12 يوزر</option><option value="24">24 يوزر</option><option value="48">48 يوزر</option></select>
+<div class="actions"><button class="primary" id="generate">⚡ توليد يوزرات</button><button id="refresh">↻ تجديد القائمة</button></div></section>
+<section class="panel"><div class="topline"><strong>النتائج</strong><span class="count" id="counter">0 يوزر</span></div>
+<div class="results" id="results"><div class="empty">اضغط «توليد يوزرات» للبدء</div></div>
+<div class="actions"><button id="copyAll">نسخ الكل</button><button id="checkAll">فحص أول 12</button></div>
+<div class="notice">التوليد عشوائي ولا يؤكد أن الاسم متاح. زر «فحص» يفتح صفحة الحساب على إنستغرام لتتحقق بنفسك.</div>
+<p class="hint">الأسماء تتكوّن من 3 خانات باستخدام الأحرف الإنجليزية والأرقام.</p></section>
+<footer>EN USER CHECKER · أداة مجانية</footer></main>
+<script>
+const chars='abcdefghijklmnopqrstuvwxyz0123456789',results=document.getElementById('results'),counter=document.getElementById('counter');let users=[];
+function makeName(){let s='';for(let i=0;i<3;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function generate(){let set=new Set(),n=Number(document.getElementById('amount').value);while(set.size<n)set.add(makeName());users=[...set];render()}
+function render(){counter.textContent=users.length+' يوزر';results.innerHTML='';if(!users.length){results.innerHTML='<div class="empty">اضغط «توليد يوزرات» للبدء</div>';return}
+users.forEach(name=>{let el=document.createElement('div');el.className='item';let span=document.createElement('span');span.className='handle';span.textContent=name;let controls=document.createElement('div');let cp=document.createElement('button');cp.className='small';cp.textContent='نسخ';cp.onclick=()=>copyText(name);let ck=document.createElement('button');ck.className='small';ck.textContent='فحص';ck.onclick=()=>openCheck(name);controls.append(cp,ck);el.append(span,controls);results.append(el)})}
+async function copyText(v){try{await navigator.clipboard.writeText(v);alert('تم النسخ: '+v)}catch(e){let t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();document.execCommand('copy');t.remove();alert('تم النسخ: '+v)}}
+function openCheck(n){window.open('https://www.instagram.com/'+encodeURIComponent(n)+'/','_blank','noopener')}
+document.getElementById('generate').onclick=generate;document.getElementById('refresh').onclick=generate;
+document.getElementById('copyAll').onclick=()=>users.length?copyText(users.join('\n')):alert('ولّد يوزرات أولاً');
+document.getElementById('checkAll').onclick=()=>{if(!users.length)return alert('ولّد يوزرات أولاً');users.slice(0,12).forEach((u,i)=>setTimeout(()=>openCheck(u),i*350))};generate();
+</script></body></html>
